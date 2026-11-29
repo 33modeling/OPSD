@@ -471,3 +471,42 @@ decoder-only 모델에 오른쪽 패딩 프롬프트를 넣는 형태가 된다.
 | 8 | epoch 수 | 스크립트가 `--num_train_epochs 30`이지만 README는 100 step 내 최고 성능이라고 기술한다. 조기 중단이 전제다 |
 | 9 | LoRA rank 상한 | `evaluate_math.py` L144가 `max_lora_rank=64` 하드코딩. r>64로 학습하면 평가에서 실패한다 |
 | 10 | `boxed` 추출 불일치 | `evaluate_math.py`는 마지막 `\boxed`를(think 블록 포함), `grpo_train.py`는 마지막 `</think>` 이후 첫 `\boxed`를 찾는다 |
+
+## 구현 구조와 검증 경로
+
+Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models
+
+
+### 실행과 구성
+
+`data_collator.py`, `grpo_train.py`, `opsd_train.py`, `opsd_trainer.py`, `sft_train.py`, `eval/evaluate_math.py`, `eval/run_eval.sh`, `eval/run_eval_nonthink.sh`
+
+### 모듈 연결
+
+| 호출 또는 재노출 모듈 | 참조하는 로컬 모듈 |
+|---|---|
+| `opsd_train.py` | `opsd_trainer.py` |
+| `opsd_trainer.py` | `data_collator.py` |
+
+### 코드에서 찾을 수 있는 동작
+
+| 구현 위치 | 함수 또는 타입 |
+|---|---|
+| `data_collator.py` | `SelfDistillationDataCollator`, `__init__`, `__call__` |
+| `grpo_train.py` | `CustomScriptArguments`, `extract_boxed_answer`, `_preprocess_for_parse`, `reward_correctness`, `make_format_prompt` |
+| `opsd_train.py` | `CustomScriptArguments` |
+| `opsd_trainer.py` | `EMAUpdateCallback`, `__init__`, `on_step_end`, `GOLDVLLMSyncCallback`, `OPSDTrainer` |
+| `sft_train.py` | `make_format_fn`, `format_example` |
+| `eval/evaluate_math.py` | `extract_boxed_answer`, `grade_answer`, `load_vllm_model`, `evaluate_math500`, `main` |
+| `scripts/download_data_a100.sh` | `show` |
+
+### 적용 문서
+
+- `docs/ARCHITECTURE.md` (473행)
+
+### 구성요소 간 처리 흐름
+
+- `grpo_train.py:87` · `reward_correctness` → {`extract_boxed_answer`, `_preprocess_for_parse`}
+- `eval/evaluate_math.py:170` · `evaluate_math500` → {`extract_boxed_answer`, `grade_answer`}
+
+검토 기준 커밋은 `eb1d0edf5a2f27af6609271c87624868a9ad8cd8`입니다.
