@@ -1,5 +1,7 @@
 # Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models
 
+> **Coding agents** · Read [AGENTS.md](./AGENTS.md) before making changes. Check for more specific guidance in the directories you will edit. If your tool skips project instructions, start with `Read AGENTS.md at the repository root and any applicable subdirectory guides before editing.`
+
 
 <p align="center">
 <a href="https://arxiv.org/pdf/2601.18734v3"><img src="https://img.shields.io/badge/arXiv-2601.18734-b31b1b.svg"></a>
